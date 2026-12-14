@@ -1,0 +1,16 @@
+# Current work
+
+- [x] Seamless admin system brought into this project (dashboard, page editor, requests, records, login)
+- [x] DUS website content: 10 services, Total Achievements, hospitals, partners, activities slider, Visitors page, council photos
+- [x] Admin: add boxes anywhere, extra photos on any image, easy list editors (services, counters, activities, visitors, partners, council)
+- [ ] Owner changes the temporary admin password in Admin → Account (old password did not carry over to this project)
+- [ ] Owner supplies confirmed counter numbers and real council photos (enter in Admin → Achievements / Partners & Council)
+- [x] Extra photos now show on the site (rotate), Total Achievements add/remove fixed, Website Photos tab, live-site photos placed (enhanced)
+- [x] Extra photos now all show together on the site (photo grid), saved photos appear without a reload
+- [ ] Contact form: send one test request and check Admin → Requests
+- [x] Added boxes copy the look (width, colours, border, shadow, fonts) of the boxes in the section above; "Use plain style" / "Match this section" in the box tools
+- [x] Site moved into this project with its saved content and uploaded photos (Lovable Cloud)
+- [x] Uploaded photos and extra photos show whole (no cropping) everywhere; lightbox shows the full photo
+- [x] Added boxes: readable colours, sane sizes/spacing, centred, phone-safe widths (checked on every page slot)
+- [x] Photos from dus-admin2.vercel.app placed in the same spots (logo, hero slide 1, home about, why, AGM stage, AGM award 1)
+- [ ] Owner decides: copy dus-admin2 text edits too? Where to put its two "Our Activities" tab photos (saved in storage as home-proj-img0/img2)

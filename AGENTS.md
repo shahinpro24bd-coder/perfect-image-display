@@ -28,3 +28,20 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+
+## Project rules (DUS website)
+- Site photos live in `public/media/`; field photos are registered once in `realPhotos` (src/lib/verified-reports.ts). Why: provenance stays in one place.
+- Every visible string goes through `tr()` / `<T d="English" />`; the English text is the key, Bangla lives in `src/lib/bn.ts` + `src/lib/bn-dus.ts` (bn-dus wins). Why: the language toggle switches the whole site and tests check Bangla coverage.
+- Site styling is Bootstrap template CSS in public/vendor plus prefixed classes in src/styles.css; follow that instead of Tailwind utilities. Why: sections stay consistent.
+- Page bodies live in `src/components/site/pages/*` wrapped in `<Slots page="…">`; route files only add head(); new pages go into `editorPages` and `sitePages`. Why: the page editor renders the same components and Slots gives every section an "add box" place.
+- All edits are rows in `site_content`: `text:<English>` (en+bn), `image:<field>`, `list:<name>` (JSON, English; Bangla via text rows), `blocks:<slot>` (added boxes, both languages inside), `gallery:<image field>` (extra photos). Why: one content model for site, dashboard and page editor, no extra tables.
+- Repeating content (services, counters, hospitals, activities, visitors, partners, council) is a `ListDef` in `src/lib/lists.ts` with defaults in `src/lib/dus-data.ts`, read with `useList`/`useServices` and edited by `components/admin/ListEditor.tsx`. Why: a new list needs only a definition, and admin add/remove/reorder works everywhere.
+- Images render through `<Img>` (src/lib/editable.tsx), never a bare `<img>`. Why: Img gives replace + extra-photo support in the editor.
+- Uploaded photos (`/api/public/media/…`) and any `<Img>` with extra photos are shown whole, never cropped: `Stage` (src/lib/editable.tsx) lays one uncropped photo over the image's own box (blurred copy behind, previews of all photos, arrows) without wrapping it; CSS-background photos use `BgWhole`; images under 130×80 keep their crop and cycle via `useRotating`. `bg`/`noPhotos` images get a click-through stage. Why: owner wants every added photo fully visible everywhere, and page layouts must stay untouched.
+- Every admin save, including the instant extra-photo saves, calls `router.invalidate()`. Why: the root loader holds public content for the whole session, so the site shows stale content otherwise.
+- Every fixed photo is listed in `imageFields` (src/lib/content-schema.ts) with its real field key (the `k` or the default src) and edited in Admin → Website Photos. Why: all site images stay editable from the dashboard.
+- A photo used as a CSS background gets a `<Photos field=… className="xg-bg">` button inside its (position: relative) section; dashboard list photos keep extras under `gallery:<image address>` via ListEditor. Why: every photo, not only `<img>` tags, accepts extra photos.
+- Admin sign-in is username/password: one auth account with the fixed address `ADMIN_EMAIL` and the `admin` role, username in `admin_account`; admin reads/writes go through the browser client under admin-only RLS; sign-ups stay disabled. Why: owner wants a simple single-admin login.
+- Uploads go to the private `site-media` bucket under `uploads/` and are served via `/api/public/media/*`. Why: saved content keeps stable same-site image addresses.
+- An added box stores a `look` (src/lib/box-look.ts) sampled in the page editor from the boxes of the section above its slot and applied as sanitised inline styles; never copy section class names onto it. Every look passes through `tidyLook` at render (readable contrast, text/padding limits, visible card, phone-safe columns), so fix look problems there, not per section. Why: new boxes match any section without per-section code, and already-saved boxes get the fix too.
