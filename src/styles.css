@@ -1031,6 +1031,8 @@ html[lang="bn"] .partner-card strong {font-family:"Anek Bangla","Noto Sans Benga
 /* Shades and captions laid over a photo must not swallow the editor click. */
 .cms-img ~ span, .cms-img ~ div:not(.xg-badge) { pointer-events: none; }
 .cms-img ~ span *, .cms-img ~ div * { pointer-events: auto; }
+/* On a small photo the button is a tiny corner mark, so the photo stays visible. */
+.xg-badge.is-edit.xg-mini { margin: 2px 0 0 2px; padding: 3px; font-size: .6rem; border-width: 1px; box-shadow: none; }
 .xg-badge.xg-bg { right: 1rem; bottom: 1rem; transform: none; margin: 0; }
 .xg-badge.xg-top { top: 1rem; bottom: auto; }
 .xg-badge.xg-play { margin-left: calc(-10px - 2.4rem); margin-top: calc(-10px - 2.4rem); padding: .35rem .55rem; }

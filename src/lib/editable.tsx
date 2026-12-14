@@ -98,7 +98,7 @@ export function Photos({ field, current, alt, label, className, style, rotation 
   const all = [current, ...extras];
   return (
     <>
-      <button type="button" className={`xg-badge ${c.edit ? "is-edit" : ""} ${className ?? ""}`} style={style}
+      <button type="button" className={`xg-badge ${c.edit ? "is-edit" : ""} ${label === "" ? "xg-mini" : ""} ${className ?? ""}`} style={style}
         {...(c.edit ? {} : { "aria-label": `${tr("View photos")} (${all.length})` })}
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (c.edit) c.pick(field, current); else setOpen(0); }}>
         {c.edit

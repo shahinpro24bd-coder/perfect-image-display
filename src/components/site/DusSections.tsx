@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { T, Img, useContent, useEditable } from "@/lib/editable";
+import { T, Img, EditContext, useContent, useEditable } from "@/lib/editable";
 import { bnDigits, useLang, useT } from "@/lib/i18n";
 import { useCompany } from "@/lib/use-company";
-import { activitiesList, councilList, countersList, galleryList, hospitalsList, partnersList, totalsList, useList, visitorsList } from "@/lib/lists";
+import { activitiesList, councilList, countersList, galleryList, hospitalsList, listKey, partnersList, slugify, totalsList, useList, visitorsList } from "@/lib/lists";
 import type { ActivityItem, CouncilItem, CounterItem, HospitalItem, PartnerItem, TotalItem, VisitorItem } from "@/lib/dus-data";
 import { SectionTitle } from "@/components/site/Layout";
 import { Lightbox } from "@/components/site/Lightbox";
@@ -275,13 +275,19 @@ export function VisitorsGrid() {
 export function CouncilList() {
   const council = useList<CouncilItem>(councilList);
   const tr = useT();
+  const c = useContext(EditContext);
+  // In the page editor a member without a photo gets one by clicking the placeholder; it is stored on the member itself.
+  const addPhoto = (i: number) => void c.upload(`council-${slugify(council[i]?.name ?? "member")}`)
+    .then((url) => c.setJson(listKey(councilList.name), council.map((m, j) => (j === i ? { ...m, image: url } : m))));
   return (
     <ul className="fnd-council mb-0">
       {council.map((m, i) => (
         <li key={i} className={/secretary general/i.test(m.role) && !/joint/i.test(m.role) ? "is-founder" : ""}>
           {m.image
             ? <Img className="fnd-council-photo" src={m.image} alt={tr(m.name)} loading="lazy" />
-            : <span className="fnd-council-photo is-demo" role="img" aria-label={tr("Demo photo — real photo coming soon")}><i className="fa fa-user" aria-hidden="true"></i><small>{tr("Demo")}</small></span>}
+            : c.edit
+              ? <button type="button" className="fnd-council-photo is-demo cms-img" style={{ padding: 0 }} title="Click to add this member's photo" aria-label={`Add photo of ${m.name}`} onClick={(e) => { e.preventDefault(); e.stopPropagation(); addPhoto(i); }}><i className="fa fa-camera" aria-hidden="true"></i><small>Add photo</small></button>
+              : <span className="fnd-council-photo is-demo" role="img" aria-label={tr("Demo photo — real photo coming soon")}><i className="fa fa-user" aria-hidden="true"></i><small>{tr("Demo")}</small></span>}
           <span><T d={m.name} /></span><em><T d={m.role} line /></em>
         </li>
       ))}
