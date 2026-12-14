@@ -53,6 +53,12 @@ export function useList<T>(def: ListDef): T[] {
   return useMemo(() => readList<T>(content, def), [content, def]);
 }
 
+/** The number a counter shows `ms` into its 1.8 s count-up: never below 0 or above the target, even when the first frame's clock is behind the start. */
+export function countUp(target: number, ms: number): number {
+  const p = Math.min(Math.max(ms / 1800, 0), 1);
+  return Math.round(target * (1 - Math.pow(1 - p, 3)));
+}
+
 export const slugify = (s: string) =>
   s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
 

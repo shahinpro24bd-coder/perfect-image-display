@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ContentMap } from "@/lib/content";
 import { defaultServices } from "@/lib/dus-data";
 import { translate } from "@/lib/i18n";
-import { blocksKey, galleryKey, galleryList, listKey, partnersList, readBlocks, readList, safeHref, servicesList, slugify } from "@/lib/lists";
+import { blocksKey, galleryKey, countUp, galleryList, listKey, partnersList, readBlocks, readList, safeHref, servicesList, slugify } from "@/lib/lists";
 
 const json = (v: unknown): ContentMap[string] => ({ en: JSON.stringify(v), bn: "", kind: "json" });
 
@@ -64,5 +64,17 @@ describe("achievement lists", () => {
   it("lets the admin add and remove totals and counters", () => {
     expect(_totals.fixed).toBeFalsy();
     expect(_counters.fixed).toBeFalsy();
+  });
+});
+
+describe("countUp", () => {
+  it("never shows a negative or too-large number", () => {
+    expect(countUp(3316, -5)).toBe(0);
+    expect(countUp(3316, 0)).toBe(0);
+    expect(countUp(3316, 1800)).toBe(3316);
+    expect(countUp(3316, 5000)).toBe(3316);
+    const mid = countUp(3316, 600);
+    expect(mid).toBeGreaterThan(0);
+    expect(mid).toBeLessThan(3316);
   });
 });

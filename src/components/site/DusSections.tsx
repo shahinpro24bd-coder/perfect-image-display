@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { T, Img, EditContext, useContent, useEditable } from "@/lib/editable";
 import { bnDigits, useLang, useT } from "@/lib/i18n";
 import { useCompany } from "@/lib/use-company";
-import { activitiesList, councilList, countersList, galleryList, hospitalsList, listKey, partnersList, slugify, totalsList, useList, visitorsList } from "@/lib/lists";
+import { type ListDef, activitiesList, councilList, countUp, countersList, galleryList, hospitalsList, listKey, partnersList, slugify, totalsList, useList, visitorsList } from "@/lib/lists";
 import type { ActivityItem, CouncilItem, CounterItem, HospitalItem, PartnerItem, TotalItem, VisitorItem } from "@/lib/dus-data";
 import { SectionTitle } from "@/components/site/Layout";
 import { Lightbox } from "@/components/site/Lightbox";
@@ -11,8 +11,34 @@ import { Lightbox } from "@/components/site/Lightbox";
 const pad = (n: number) => String(n + 1).padStart(2, "0");
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** A counter number: counts up once when it scrolls into view; an empty value shows "To be updated". */
-function Num({ value, className }: { value: string; className: string }) {
+/**
+ * Page-editor writer for one list: `set(i, key, value)` stores the changed row in `list:<name>`,
+ * so a number or note typed on the page is the same data the dashboard list editor shows.
+ */
+function useListEdit<T extends object>(def: ListDef, list: T[]) {
+  const c = useContext(EditContext);
+  // Rows whose note was empty when the editor opened keep their typing box while a note is typed in.
+  const emptyNotes = useRef<Set<number> | null>(null);
+  if (c.edit && !emptyNotes.current) emptyNotes.current = new Set(list.flatMap((r, i) => ((r as { note?: string }).note ? [] : [i])));
+  return {
+    edit: c.edit,
+    set: (i: number, key: string, value: string) => c.setJson(listKey(def.name), list.map((r, j) => (j === i ? { ...r, [key]: value } : r))),
+    noteBox: (i: number) => c.edit && !!emptyNotes.current?.has(i),
+  };
+}
+
+const stopKey = (e: { stopPropagation: () => void }) => e.stopPropagation();
+
+/** A typing box shown only in the page editor, for a value that lives in a list row. */
+function ListInput({ value, hint, onEdit }: { value: string; hint: string; onEdit: (v: string) => void }) {
+  return (
+    <input className="cms-field cms-line" value={value} placeholder={hint} aria-label={hint} size={Math.max(hint.length, value.length) + 1}
+      onChange={(e) => onEdit(e.target.value)} onClick={stopKey} onKeyDown={stopKey} />
+  );
+}
+
+/** A counter number: counts up once when it scrolls into view; an empty value shows "To be updated". In the page editor it is a typing box. */
+function Num({ value, className, onEdit }: { value: string; className: string; onEdit?: ((v: string) => void) | undefined }) {
   const { lang } = useLang();
   const tr = useT();
   const ref = useRef<HTMLDivElement>(null);
@@ -30,7 +56,7 @@ function Num({ value, className }: { value: string; className: string }) {
       const start = performance.now();
       const step = (now: number) => {
         const p = Math.min((now - start) / 1800, 1);
-        setShown(Math.round(target * (1 - Math.pow(1 - p, 3))));
+        setShown(countUp(target, now - start));
         if (p < 1) frame = requestAnimationFrame(step);
       };
       frame = requestAnimationFrame(step);
@@ -38,6 +64,7 @@ function Num({ value, className }: { value: string; className: string }) {
     io.observe(el);
     return () => { io.disconnect(); cancelAnimationFrame(frame); };
   }, [target]);
+  if (onEdit) return <div className={className}><ListInput value={value} hint="Number" onEdit={onEdit} /></div>;
   if (!clean) return <div className={`${className} pending`}><span><i className="fa fa-clock me-2"></i>{tr("To be updated")}</span></div>;
   const text = target === null || shown === null ? clean : shown.toLocaleString("en-US");
   return <div className={className} ref={ref}>{lang === "bn" ? bnDigits(text) : text}</div>;
@@ -46,6 +73,8 @@ function Num({ value, className }: { value: string; className: string }) {
 export function Achievements() {
   const totals = useList<TotalItem>(totalsList);
   const counters = useList<CounterItem>(countersList);
+  const te = useListEdit(totalsList, totals);
+  const ce = useListEdit(countersList, counters);
   return (
     <section className="band py-5 agm-band" id="achievements">
       <span className="agm-glow" aria-hidden="true" />
@@ -58,7 +87,7 @@ export function Achievements() {
         {totals.map((t, i) => (
           <div className="ach-total" key={i}>
             <div className="ach-total-icon"><i className="fa fa-eye"></i></div>
-            <Num value={t.value} className="ach-total-num" />
+            <Num value={t.value} className="ach-total-num" onEdit={te.edit ? (v) => te.set(i, "value", v) : undefined} />
             <div className="ach-total-label"><T d={t.label} line /></div>
             {t.note && <p className="ach-total-note"><T d={t.note} /></p>}
           </div>
@@ -67,9 +96,11 @@ export function Achievements() {
           {counters.map((c, i) => (
             <div className="ctr-card" key={i}>
               <span className="ctr-icon"><i className={`fa ${c.icon || "fa-eye"}`}></i></span>
-              <Num value={c.value} className="ctr-num" />
+              <Num value={c.value} className="ctr-num" onEdit={ce.edit ? (v) => ce.set(i, "value", v) : undefined} />
               <div className="ctr-label"><T d={c.label} /></div>
-              {c.note && <div className="ctr-note"><T d={c.note} line /></div>}
+              {ce.noteBox(i)
+                ? <div className="ctr-note"><ListInput value={c.note} hint="Period / note (optional)" onEdit={(v) => ce.set(i, "note", v)} /></div>
+                : c.note && <div className="ctr-note"><T d={c.note} line /></div>}
             </div>
           ))}
         </div>
@@ -81,6 +112,7 @@ export function Achievements() {
 
 export function Hospitals() {
   const hospitals = useList<HospitalItem>(hospitalsList);
+  const he = useListEdit(hospitalsList, hospitals);
   const tr = useT();
   return (
     <div className="band py-5" id="hospitals">
@@ -98,7 +130,7 @@ export function Hospitals() {
                 <span className="hosp-icon"><i className="fa fa-hospital"></i></span>
                 <h3><T d={h.name} /></h3>
                 <div className="hosp-loc"><i className="fa fa-map-marker-alt me-2"></i><T d={h.location} line /></div>
-                <Num value={h.value} className="hosp-count" />
+                <Num value={h.value} className="hosp-count" onEdit={he.edit ? (v) => he.set(i, "value", v) : undefined} />
                 <div className="hosp-count-label"><T d="Operations" line /></div>
                 <p className="hosp-addr"><T d={h.address} /></p>
                 <span className="why-corner" aria-hidden="true" />
