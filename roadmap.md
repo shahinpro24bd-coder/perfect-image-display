@@ -13,4 +13,4 @@
 - [x] Uploaded photos and extra photos show whole (no cropping) everywhere; lightbox shows the full photo
 - [x] Added boxes: readable colours, sane sizes/spacing, centred, phone-safe widths (checked on every page slot)
 - [x] Photos from dus-admin2.vercel.app placed in the same spots (logo, hero slide 1, home about, why, AGM stage, AGM award 1)
-- [ ] Owner decides: copy dus-admin2 text edits too? Where to put its two "Our Activities" tab photos (saved in storage as home-proj-img0/img2)
+- [x] dus-admin2 text edits not copied (owner chose photos only); its two "Our Activities" photos set as the Free Eye Treatment Camps and Glaucoma Screening service photos
